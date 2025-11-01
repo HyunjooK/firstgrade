@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>두더지 잡기 받아쓰기 게임</title>
+    <style>
+        /* style.css 내용 시작 */
+        body {
+            font-family: 'Malgun Gothic', 'Arial', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: #2c3e50; /* 어두운 배경 */
+            color: #ecf0f1;
+            margin: 0;
+            overflow: hidden; /* 스크롤 방지 */
+            box-sizing: border-box;
+        }
+
+        #nickname-screen {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            background-color: #34495e;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+        }
+
+        #nickname-screen h1 {
+            color: #ecf0f1;
+            margin-bottom: 10px;
+        }
+
+        #nickname-input {
+            padding: 10px;
+            font-size: 1.2em;
+            border-radius: 5px;
+            border: 2px solid #3498db;
+            text-align: center;
+        }
+
+        #nickname-submit-button {
+            padding: 10px 25px;
+            font-size: 1.2em;
+            background-color: #27ae60;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        #nickname-submit-button:hover {
+            background-color: #2ecc71;
+        }
+
+        #game-container {
+            width: 900px;
+            height: 700px;
+            border: 5px solid #3498db;
+            background-color: #34495e;
+            position: relative;
+            overflow: hidden;
+            display: none; /* 처음에는 게임 화면을 숨깁니다 */
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+            border-radius: 10px;
+        }
+
+        #header {
+            width: 100%;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 0 10px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        #nickname-display {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #1abc9c;
+            text-align: center;
+        }
+
+        #score, #timer {
+            font-size: 2.2em;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        #score {
+            color: #f1c40f;
+        }
+
+        #timer {
+            color: #e74c3c;
+        }
+
+        #level-select-container,
+        #speed-control-container {
+            display: flex;
+            align-items: center;
+            font-size: 1.1em;
+            justify-content: center;
+        }
+
+        #level-select-container label,
+        #speed-control-container label {
+            margin-right: 10px;
+            color: #bdc3c7;
+        }
+
+        #level-select {
+            padding: 5px 10px;
+            font-size: 1em;
+            border-radius: 5px;
+            border: 1px solid #3498db;
+            background-color: #4a667b;
+            color: #ecf0f1;
+            cursor: pointer;
+        }
+
+        #speed-slider {
+            -webkit-appearance: none;
+            width: 120px;
+            height: 8px;
+            background: #d3d3d3;
+            outline: none;
+            opacity: 0.7;
+            -webkit-transition: .2s;
+            transition: opacity .2s;
+            border-radius: 5px;
+            margin-right: 5px;
+        }
+
+        #speed-slider:hover {
+            opacity: 1;
+        }
+
+        #speed-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #2ecc71;
+            cursor: pointer;
+        }
+
+        #speed-slider::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #2ecc71;
+            cursor: pointer;
+        }
+
+        #current-speed {
+            font-weight: bold;
+            color: #2ecc71;
+        }
+
+        #target-word-area {
+            font-size: 2.8em;
+            font-weight: bold;
+            color: #2ecc71;
+            margin-bottom: 20px;
+            text-align: center;
+            min-height: 50px; 
+            line-height: 1.4; 
+            word-break: keep-all; 
+            display: flex; 
+            align-items: center;
+            justify-content: center;
+        }
+
+        #game-status-message {
+            font-size: 1.3em;
+            color: yellow;
+            font-weight: bold;
+            text-align: center;
+            min-width: 200px;
+            margin-bottom: 15px;
+        }
+
+        #word-cards-area {
+            width: 100%;
+            height: 400px;
+            position: relative;
+            background-color: #537596;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        .word-card {
+            position: absolute;
+            bottom: -80px;
+            min-width: 150px;
+            max-width: 220px;
+            height: auto;
+            min-height: 60px;
+            padding: 10px 15px;
+            box-sizing: border-box;
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #2c3e50;
+            white-space: normal;
+            text-align: center;
+            line-height: 1.3;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: #bdc3c7;
+            border-radius: 10px;
+            cursor: pointer;
+            box-shadow: 3px 3px 8px rgba(0, 0, 0, 0.4);
+            transition: transform 0.1s ease-out, background-color 0.1s ease-out, opacity 0.5s ease-out;
+        }
+
+        .word-card:hover {
+            transform: scale(1.05);
+        }
+
+        .word-card.correct-click {
+            background-color: #2ecc71;
+        }
+
+        .word-card.incorrect-click {
+            background-color: #e74c3c;
+        }
+
+        .word-card.fade-out {
+            opacity: 0;
+            transform: translateY(-50px) scale(0.8);
+        }
+
+        #start-button {
+            padding: 15px 30px;
+            font-size: 1.5em;
+            background-color: #27ae60;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: background-color 0.2s ease-in-out;
+            margin-top: 20px;
+        }
+
+        #start-button:hover {
+            background-color: #2ecc71;
+        }
+
+        #start-button:disabled {
+            background-color: #7f8c8d;
+            cursor: not-allowed;
+        }
+        /* style.css 내용 끝 */
+    </style>
+</head>
+<body>
+    <div id="nickname-screen">
+        <h1>두더지 잡기 받아쓰기 게임</h1>
+        <input type="text" id="nickname-input" placeholder="닉네임을 입력하세요">
+        <button id="nickname-submit-button">입장하기</button>
+    </div>
+
+    <div id="game-container">
+        <div id="header">
+            <div id="nickname-display"></div>
+            <div id="score">점수: 0</div>
+            <div id="timer">시간: 60</div>
+            <div id="level-select-container">
+                <label for="level-select">난이도:</label>
+                <select id="level-select">
+                    <option value="1">1급</option>
+                    <option value="2">2급</option>
+                    <option value="3">3급</option>
+                    <option value="4">4급</option>
+                    <option value="5">5급</option>
+                    <option value="6">6급</option>
+                    <option value="7">7급</option>
+                    <option value="8">8급</option>
+                    <option value="9">9급</option>
+                    <option value="10">10급</option>
+                    <option value="11">11급</option>
+                    <option value="12">12급</option>
+                    <option value="13">13급</option>
+                    <option value="14">14급</option>
+                    <option value="15">15급</option>
+                    <option value="16">16급</option>
+                </select>
+            </div>
+            <div id="speed-control-container">
+                <label for="speed-slider">속도:</label>
+                <input type="range" id="speed-slider" min="0.5" max="2" step="0.1" value="1">
+                <span id="current-speed">1.0x</span>
+            </div>
+        </div>
+
+        <div id="target-word-area"></div>
+        <div id="game-status-message"></div>
+
+        <div id="word-cards-area">
+            <!-- 단어 카드들이 여기에 동적으로 생성되어 올라옵니다 -->
+        </div>
+
+        <button id="start-button">게임 시작</button>
+    </div>
+
+    <script>
+        /* script.js 내용 시작 */
+        
+        // ⚠️⚠️⚠️ 중요: 이 곳에 1단계에서 복사한 본인의 웹 앱 URL을 붙여넣으세요! ⚠️⚠️⚠️
+        const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxWcF2_ZYUwDt8fjpi8D9LEeq3o9RdfLOhZwItdFFbFdyJyGhgMF4MKV1LwINCVkAnb/exec';
+        
+        const gameContainer = document.getElementById('game-container');
+        const nicknameScreen = document.getElementById('nickname-screen');
+        const nicknameInput = document.getElementById('nickname-input');
+        const nicknameSubmitButton = document.getElementById('nickname-submit-button');
+        const nicknameDisplay = document.getElementById('nickname-display');
+        const wordCardsArea = document.getElementById('word-cards-area');
+        const scoreDisplay = document.getElementById('score');
+        const timerDisplay = document.getElementById('timer');
+        const startButton = document.getElementById('start-button');
+        const gameStatusMessage = document.getElementById('game-status-message');
+        const levelSelect = document.getElementById('level-select');
+        const targetWordArea = document.getElementById('target-word-area');
+        const speedSlider = document.getElementById('speed-slider');
+        const currentSpeedDisplay = document.getElementById('current-speed');
+
+        let userNickname = '';
+        let score = 0;
+        let timeLeft = 60;
+        let gameRunning = false;
+        let gameLoopId;
+        let cardGenerationInterval;
+        let timerInterval;
+        let activeCards = [];
+        let targetWord = '';
+        let maxIncorrectCards = 3;
+        let baseCardSpeed = 1;
+        let cardSpeedMultiplier = parseFloat(speedSlider.value);
+        let cardGenerationRate = 1500;
+        let isTransitioning = false;
+
+        const synth = window.speechSynthesis;
+
+        const wordLists = {
+            '1': ["신나요", "뿌듯해요", "둥실둥실", "활짝 피었습니다", "얼음처럼 꽁꽁", "내 마음이 반짝반짝", "곰이 그림책을 봅니다", "계곡에서 첨벙첨벙", "보고 싶어요", "친구에게 미안했어요"],
+            '2': ["괜찮아요", "살랑살랑 움직입니다", "귀여운 고양이들이", "씽씽 지나갑니다", "여러 색깔의 단풍잎", "친구들 앞에서", "노래를 불렀어", "모두 날 부러워해", "내 마음이 반짝반짝", "깜짝 놀랐어"],
+            '3': ["팔꿈치로 도망갔어요", "가위바위보", "운동장이 넓다", "연필심이 닳았다", "탈출을 했네요", "할아버지는 누구세요", "그렇다면 알려주지", "제자리에 둡시다", "바람이 씽씽", "꼭 안아주는 날"],
+            '4': ["썩은 동아줄이었어요", "뚝 떨어졌어요", "불빛이 밝다", "길이가 짧다", "감기를 앓다", "물이 없다", "우산을 잃어버렸다", "머리를 긁는다", "잡아먹힐 뻔했어", "쓰윽 입을 닦아요"],
+            '5': ["발표해 볼 거예요", "알맞은 크기의 목소리로", "된장찌개를 먹었다", "친구를 만났다", "빨갛게 익은", "자세히 쓴다", "또박또박 말한다", "귀 기울여 듣는다", "책을 읽습니다", "꿈을 꿉니다"],
+            '6': ["일곱 시에 일어났다", "사과를 땄다", "정말 재미있었다", "공부를 했다", "숙제를 하고 잤다", "열심히 할 거예요", "잘할 수 있겠죠", "시끄럽고 복잡해요", "사람들도 많고요", "한눈팔지 않아요"],
+            '7': ["미역도 맛있어", "골고루 잘먹는구나", "할머니 댁에 가기로", "재미있게 놀았다", "이를 닦습니다", "늑대가 나타났어요", "장난쳤어요", "화를 내며 돌아갔어요", "아무도 오지 않았어요", "거짓말을 후회했답니다"],
+            '8': ["옛날 옛적에", "많이 얻을 수 있어", "저녁이 되자", "몰래 맷돌을 훔쳐", "소금이 쏟아져", "소금이 쌓여갔습니다", "잊어버렸습니다", "가라앉고 말았습니다", "그래서 바닷물이", "짜게 되었습니다"],
+            '9': ["웃음은 힘이 세다", "책이거든", "포기하지 않고", "잘 돌리면 좋겠다", "동물의 먹이입니다", "다람쥐에게 도토리를", "연필 한 자루", "신발 한 켤레", "넘기면 돼", "둥둥 떠다녀요"],
+            '10': ["책을 펼치면", "어떻게 해", "뭘 할 수 있어", "내 책 돌려줄래", "충전할 필요 없어", "왜냐하면", "때문이다", "이리저리 움직였다", "칭찬해 주셨다", "잘 돌리면 좋겠다"],
+            '11': ["종이를 뒤집어서", "빛나고 싶니", "도움이 필요한 친구", "꽃향기를 맡습니다", "대피해야 합니다", "하면 안 됩니다", "갈 수 없게 됩니다", "괜찮아 아저씨", "낮잠을 자는데", "세 개씩 묶었어요"],
+            '12': ["가르마를 탔어요", "꼬불꼬불 말았어요", "머리카락을 땋았어요", "깜짝 놀라 외쳤어요", "깃털이 있잖아", "예뻐지고 싶은 거예요", "심장이 쿵쾅쿵쾅", "온몸이 화끈화끈", "새하얘졌어요", "왜 입이 안 떨어지지"],
+            '13': ["밤에도 불을 밝혀", "널리 알리고 보존하는 일", "문어의 빨판을", "본떠 만들었습니다", "잘 달라붙습니다", "칫솔걸이", "떨어지게 됩니다", "숲속을 걷다 보면", "옷에 열매가 붙어", "도꼬마리 열매에는"],
+            '14': ["아무리 찾아도 없어", "뚫어지게 쳐다봤어", "연필 깨끗이 깎아 오기", "잃어버리는 바람에", "엄마한테 혼날 텐데", "세 번째니까", "철석같이 약속을", "큰 소리로 외쳤어", "가방을 열어젖혔어", "달콤하고 짭조름했다"],
+            '15': ["덩달아 신나", "친구랑 싸웠어", "그네를 탔어", "재미가 없는 걸", "재채기했다", "내가 뽑혔다는 걸", "사랑받을 수 있겠지", "맛이 없어서", "맛있게 드세요", "뭐라고 했어"],
+            '16': ["달달 볶은 다음", "브로콜리 섞어주고", "새하얀 우유 넣고", "보글보글 끓여주면", "끝내주게 맛있는", "항아리를 빼앗으려고", "팔지 않았단 말일세", "깨부숴야겠어", "고장난 시계 때문에", "기분이 좋지 않았어요"]
+        };
+        
+        let unansweredWords = [];
+        let incorrectlyAnsweredWords = [];
+
+        function generateIncorrectWord(correctWord) {
+            if (correctWord.length < 2) return correctWord + '1';
+            let incorrectWord = correctWord.split('');
+            const type = Math.floor(Math.random() * 3);
+            let attempts = 0;
+            let generatedWord = '';
+            while (attempts < 5 && (generatedWord === correctWord || generatedWord === '')) {
+                let tempWord = correctWord.split('');
+                if (tempWord.length > 2 && type === 0) {
+                    const idx = Math.floor(Math.random() * tempWord.length);
+                    const originalChar = tempWord[idx];
+                    let newChar = originalChar;
+                    for(let i=0; i<5; i++){
+                        const charCode = originalChar.charCodeAt(0);
+                        let offset = Math.floor(Math.random() * 5) + 1;
+                        if(Math.random() > 0.5) offset *= -1;
+                        newChar = String.fromCharCode(charCode + offset);
+                        if(newChar.charCodeAt(0) >= 0xAC00 && newChar.charCodeAt(0) <= 0xD7A3 && newChar !== originalChar){
+                            break;
+                        }
+                    }
+                    tempWord[idx] = newChar;
+                } else if (tempWord.length > 1 && type === 1) {
+                    const idx = Math.floor(Math.random() * tempWord.length);
+                    tempWord.splice(idx, 1);
+                } else {
+                    const idx = Math.floor(Math.random() * (tempWord.length + 1));
+                    const randomChar = String.fromCharCode(0xAC00 + Math.floor(Math.random() * (0xD7A3 - 0xAC00 + 1)));
+                    tempWord.splice(idx, 0, randomChar);
+                }
+                generatedWord = tempWord.join('');
+                attempts++;
+            }
+            if (generatedWord === correctWord || generatedWord === '') {
+                return correctWord + String.fromCharCode(0xAC00 + Math.floor(Math.random() * (0xD7A3 - 0xAC00 + 1)));
+            }
+            return generatedWord;
+        }
+
+        function startGame() {
+            if (gameRunning) return;
+            gameRunning = true;
+            score = 0;
+            timeLeft = 60;
+            incorrectlyAnsweredWords = []; // 게임 시작 시 초기화
+            scoreDisplay.textContent = `점수: ${score}`;
+            timerDisplay.textContent = `시간: ${timeLeft}`;
+            wordCardsArea.innerHTML = '';
+            activeCards = [];
+            gameStatusMessage.textContent = '문제를 잘 듣고 정답을 찾으세요!';
+            startButton.disabled = true;
+            levelSelect.disabled = true;
+            speedSlider.disabled = true;
+            targetWordArea.style.visibility = 'hidden';
+
+            const level = parseInt(levelSelect.value);
+            baseCardSpeed = 0.8 + (level * 0.08);
+            cardGenerationRate = Math.max(800, 2500 - (level * 100));
+            maxIncorrectCards = 2 + Math.floor(level / 4);
+
+            const currentWordList = wordLists[levelSelect.value];
+            if (!currentWordList || currentWordList.length === 0) {
+                gameStatusMessage.textContent = '선택된 난이도에 단어가 없습니다!';
+                gameOver();
+                return;
+            }
+            unansweredWords = [...currentWordList];
+            
+            setNextTargetWord();
+
+            cardGenerationInterval = setInterval(createWordCardSet, cardGenerationRate);
+            gameLoopId = requestAnimationFrame(updateGame);
+            timerInterval = setInterval(updateTimer, 1000);
+        }
+
+        function setNextTargetWord() {
+            if (incorrectlyAnsweredWords.length > 0 && Math.random() < 0.4) { // 40% 확률로 틀렸던 문제 다시 출제
+                targetWord = incorrectlyAnsweredWords.shift();
+            } else if (unansweredWords.length > 0) {
+                const randomIndex = Math.floor(Math.random() * unansweredWords.length);
+                targetWord = unansweredWords[randomIndex];
+                unansweredWords.splice(randomIndex, 1);
+            } else {
+                gameStatusMessage.textContent = '레벨 완료! 모든 문제를 맞혔습니다!';
+                targetWordArea.textContent = '참 잘했어요!';
+                targetWordArea.style.visibility = 'visible';
+                targetWord = '';
+                removeRemainingCards();
+                if(cardGenerationInterval) clearInterval(cardGenerationInterval);
+                return;
+            }
+            targetWordArea.textContent = targetWord;
+            const utterance = new SpeechSynthesisUtterance(targetWord);
+            utterance.lang = 'ko-KR';
+            synth.speak(utterance);
+        }
+        
+        function createWordCardSet() {
+            if (!gameRunning || !targetWord || isTransitioning) return;
+
+            const assumedCardWidth = 220;
+            const cardSpacingX = 20;
+            const numCols = Math.floor(wordCardsArea.offsetWidth / (assumedCardWidth + cardSpacingX));
+            const numRows = 2; 
+            const rowAppearanceDelay = 400;
+
+            const cardDataList = [];
+            cardDataList.push({ text: targetWord, isCorrect: true });
+
+            for (let i = 0; i < maxIncorrectCards; i++) {
+                let incorrect = generateIncorrectWord(targetWord);
+                while (cardDataList.some(card => card.text === incorrect)) {
+                    incorrect = generateIncorrectWord(targetWord);
+                }
+                cardDataList.push({ text: incorrect, isCorrect: false });
+            }
+
+            let availablePositions = [];
+            for (let r = 0; r < numRows; r++) {
+                for (let c = 0; c < numCols; c++) {
+                    availablePositions.push({
+                        x: c * (assumedCardWidth + cardSpacingX) + (cardSpacingX / 2),
+                        row: r
+                    });
+                }
+            }
+
+            for (let i = availablePositions.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [availablePositions[i], availablePositions[j]] = [availablePositions[j], availablePositions[i]];
+            }
+
+            cardDataList.forEach((cardData, index) => {
+                if (index >= availablePositions.length) return;
+                
+                const position = availablePositions[index];
+                
+                setTimeout(() => {
+                    if (!gameRunning) return;
+
+                    const cardDiv = document.createElement('div');
+                    cardDiv.classList.add('word-card');
+                    cardDiv.textContent = cardData.text;
+
+                    cardDiv.style.left = `${position.x}px`;
+                    cardDiv.dataset.isCorrect = cardData.isCorrect;
+                    cardDiv.addEventListener('click', () => handleCardClick(cardDiv, cardData.isCorrect));
+                    wordCardsArea.appendChild(cardDiv);
+
+                    activeCards.push({
+                        element: cardDiv,
+                        text: cardData.text,
+                        isCorrect: cardData.isCorrect,
+                        bottom: -100,
+                        speed: (baseCardSpeed * (0.8 + Math.random() * 0.4)) * cardSpeedMultiplier
+                    });
+                }, position.row * rowAppearanceDelay);
+            });
+        }
+        
+        function handleCardClick(clickedCardElement, isCorrect) {
+            if (!gameRunning || isTransitioning) return;
+            if (clickedCardElement.classList.contains('correct-click') || clickedCardElement.classList.contains('incorrect-click')) return;
+            
+            // 클릭된 카드 즉시 제거
+            const clickedCardIndex = activeCards.findIndex(card => card.element === clickedCardElement);
+            if (clickedCardIndex > -1) {
+                activeCards.splice(clickedCardIndex, 1);
+            }
+
+            if (isCorrect) {
+                isTransitioning = true;
+                score += 100;
+                gameStatusMessage.textContent = `정답! (+100점)`;
+                clickedCardElement.classList.add('correct-click');
+                
+                removeRemainingCards(); // 나머지 카드들 제거
+                
+                clickedCardElement.classList.add('fade-out');
+
+                setTimeout(() => {
+                    clickedCardElement.remove();
+                    setNextTargetWord();
+                    isTransitioning = false;
+                }, 500);
+
+            } else {
+                score = Math.max(0, score - 50);
+                gameStatusMessage.textContent = `오답입니다! (-50점)`;
+                clickedCardElement.classList.add('incorrect-click');
+                
+                if (!incorrectlyAnsweredWords.includes(targetWord)) {
+                    incorrectlyAnsweredWords.push(targetWord);
+                }
+                setTimeout(() => clickedCardElement.remove(), 200);
+            }
+            scoreDisplay.textContent = `점수: ${score}`;
+        }
+
+        function removeRemainingCards() {
+            activeCards.forEach(card => {
+                if(card.element.parentElement) {
+                    card.element.remove();
+                }
+            });
+            activeCards = [];
+        }
+
+        function updateGame() {
+            if (!gameRunning) {
+                cancelAnimationFrame(gameLoopId);
+                return;
+            }
+            const topBoundary = wordCardsArea.offsetHeight;
+            for (let i = activeCards.length - 1; i >= 0; i--) {
+                const cardObj = activeCards[i];
+                cardObj.bottom += cardObj.speed;
+                cardObj.element.style.bottom = `${cardObj.bottom}px`;
+
+                if (cardObj.bottom > topBoundary) {
+                    cardObj.element.remove();
+                    const removedCard = activeCards.splice(i, 1)[0];
+
+                    if (removedCard && removedCard.isCorrect) {
+                        score = Math.max(0, score - 100);
+                        scoreDisplay.textContent = `점수: ${score}`;
+                        gameStatusMessage.textContent = `정답 단어 "${removedCard.text}"를 놓쳤습니다!`;
+                        
+                        if (!incorrectlyAnsweredWords.includes(removedCard.text)) {
+                            incorrectlyAnsweredWords.push(removedCard.text);
+                        }
+                        
+                        removeRemainingCards();
+                        setNextTargetWord();
+                    }
+                }
+            }
+            gameLoopId = requestAnimationFrame(updateGame);
+        }
+
+        function updateTimer() {
+            if (!gameRunning) return;
+            timeLeft--;
+            timerDisplay.textContent = `시간: ${timeLeft}`;
+            if (timeLeft <= 0) {
+                gameOver();
+            }
+        }
+        
+        // --- 백엔드 연동을 위한 함수 ---
+        function saveRecord() {
+          if (!SCRIPT_URL || SCRIPT_URL === 'https://script.google.com/macros/s/AKfycbyI6QbZh5-yQkPw19FLRccZy03kKPrKWG_PSM8lOcixUrTX5vk7eGy3GJMMPc33WwR3/exec') {
+              console.warn("웹 앱 URL이 설정되지 않아 기록을 저장할 수 없습니다.");
+              gameStatusMessage.textContent = `${userNickname}님 게임 오버! 최종 점수: ${score} (저장 기능 미설정)`;
+              return;
+          }
+        
+          gameStatusMessage.textContent = `${userNickname}님의 기록을 저장하는 중입니다...`;
+          
+          const record = {
+            nickname: userNickname,
+            score: score,
+            level: levelSelect.value,
+            speed: speedSlider.value,
+            incorrectlyAnsweredWords: incorrectlyAnsweredWords
+          };
+
+          fetch(SCRIPT_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            cache: 'no-cache',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(record)
+          })
+          .then(response => {
+             console.log('기록 저장 요청이 성공적으로 전송되었습니다.');
+             gameStatusMessage.textContent = `${userNickname}님 게임 오버! 최종 점수: ${score} (기록 저장 완료)`;
+          })
+          .catch(error => {
+            console.error('기록 저장 중 오류 발생:', error);
+            gameStatusMessage.textContent = `${userNickname}님 게임 오버! 최종 점수: ${score} (기록 저장 실패)`;
+          });
+        }
+
+        function gameOver() {
+            gameRunning = false;
+            isTransitioning = false;
+            if(cardGenerationInterval) clearInterval(cardGenerationInterval);
+            if(timerInterval) clearInterval(timerInterval);
+            cancelAnimationFrame(gameLoopId);
+            
+            if (synth.speaking) synth.cancel();
+
+            gameStatusMessage.textContent = `${userNickname}님 게임 오버! 최종 점수: ${score}`;
+            startButton.textContent = '다시 시작';
+            startButton.disabled = false;
+            levelSelect.disabled = false;
+            speedSlider.disabled = false;
+            targetWordArea.style.visibility = 'visible';
+            targetWordArea.textContent = '';
+
+            removeRemainingCards();
+
+            // 게임 기록 저장 함수 호출
+            saveRecord();
+        }
+
+        levelSelect.addEventListener('change', () => {
+            if (!gameRunning) {
+                gameStatusMessage.textContent = `난이도 ${levelSelect.value}급 선택`;
+            }
+        });
+
+        speedSlider.addEventListener('input', () => {
+            cardSpeedMultiplier = parseFloat(speedSlider.value);
+            currentSpeedDisplay.textContent = `${cardSpeedMultiplier.toFixed(1)}x`;
+        });
+
+        startButton.addEventListener('click', startGame);
+
+        nicknameSubmitButton.addEventListener('click', () => {
+            const name = nicknameInput.value.trim();
+            if (name) {
+                userNickname = name;
+                nicknameDisplay.textContent = `플레이어: ${userNickname}`;
+                nicknameScreen.style.display = 'none';
+                gameContainer.style.display = 'flex';
+                gameStatusMessage.textContent = `${userNickname}님, 환영합니다! 난이도를 선택하고 시작하세요.`;
+            } else {
+                alert('닉네임을 입력해주세요!');
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            levelSelect.value = '1';
+            speedSlider.value = '1';
+            currentSpeedDisplay.textContent = '1.0x';
+
+            if (!('speechSynthesis' in window)) {
+                nicknameScreen.innerHTML = '<h1>죄송합니다. 이 브라우저는 음성 합성을 지원하지 않아 게임을 실행할 수 없습니다.</h1>';
+            }
+        });
+        /* script.js 내용 끝 */
+    </script>
+</body>
+</html>
